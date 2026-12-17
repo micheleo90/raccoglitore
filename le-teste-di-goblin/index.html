@@ -1,0 +1,143 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Raccoglitore carte</title>
+<style>
+:root{--bg:#f5f6fa;--card:#fff;--ink:#141a33;--mut:#5d6480;--line:#e2e5ee;--acc:#1a2f99;--acc2:#ff6a13;--ok:#1d7a4c;--wa:#1faa59}
+*{box-sizing:border-box}
+body{margin:0;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--ink);padding-bottom:90px}
+header{background:var(--acc);color:#fff;padding:18px 16px 14px}
+header .in{max-width:1200px;margin:0 auto}
+h1{margin:0;font-size:22px;font-weight:700}
+.sub{opacity:.85;font-size:14px;margin-top:4px}
+.bar{position:sticky;top:0;z-index:5;background:var(--bg);border-bottom:1px solid var(--line)}
+.bar .in{max-width:1200px;margin:0 auto;padding:10px 16px;display:flex;flex-wrap:wrap;gap:8px}
+.bar input,.bar select{font:inherit;font-size:15px;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:#fff;color:var(--ink);min-width:0}
+.bar input{flex:2 1 220px}.bar select{flex:1 1 140px}
+main{max-width:1200px;margin:0 auto;padding:14px 16px}
+.info{color:var(--mut);font-size:14px;margin:0 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(165px,1fr));gap:12px}
+.c{background:var(--card);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.im{aspect-ratio:63/88;background:#e9ebf2;display:flex;align-items:center;justify-content:center;color:var(--mut);font-size:13px;text-align:center;padding:0}
+.im img{width:100%;height:100%;object-fit:cover;display:block}
+.bd{padding:10px;display:flex;flex-direction:column;gap:4px;flex:1}
+.nm{font-weight:600;font-size:14px;line-height:1.25}
+.ex{font-size:12px;color:var(--mut)}
+.tags{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}
+.tg{font-size:11px;padding:2px 6px;border-radius:6px;background:#eef0f7;color:#2b3257}
+.tg.f{background:#fff1e6;color:#9a3d00}
+.pr{display:flex;align-items:baseline;justify-content:space-between;margin-top:auto;padding-top:6px}
+.pr b{font-size:17px}.pr span{font-size:12px;color:var(--mut)}
+.add{margin-top:8px;font:inherit;font-size:14px;font-weight:600;border:0;border-radius:10px;padding:9px;background:var(--acc);color:#fff;cursor:pointer}
+.add.in{background:#e6f4ec;color:var(--ok)}
+.add:disabled{opacity:.5;cursor:default}
+.more{display:block;margin:18px auto;font:inherit;padding:10px 22px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.empty{padding:40px 10px;text-align:center;color:var(--mut)}
+.cartbtn{position:fixed;left:50%;transform:translateX(-50%);bottom:16px;z-index:10;border:0;border-radius:30px;padding:14px 24px;font:inherit;font-size:16px;font-weight:700;background:var(--acc2);color:#fff;box-shadow:0 6px 20px rgba(0,0,0,.25);cursor:pointer}
+.cartbtn[hidden]{display:none}
+.ov{position:fixed;inset:0;background:rgba(10,14,30,.5);z-index:20;display:flex;justify-content:flex-end}
+.ov[hidden]{display:none}
+.pan{background:#fff;width:min(440px,100%);height:100%;overflow:auto;padding:18px;display:flex;flex-direction:column;gap:12px}
+.pan h2{margin:0;font-size:20px;display:flex;justify-content:space-between;align-items:center}
+.x{border:0;background:#eef0f7;border-radius:50%;width:34px;height:34px;font-size:18px;cursor:pointer}
+.row{display:flex;gap:10px;align-items:center;border-bottom:1px solid var(--line);padding-bottom:10px}
+.row img{width:46px;height:64px;object-fit:cover;border-radius:5px;background:#e9ebf2}
+.row .t{flex:1;min-width:0}.row .t div{font-size:12px;color:var(--mut)}
+.qt{display:flex;align-items:center;gap:6px}
+.qt button{width:30px;height:30px;border-radius:8px;border:1px solid var(--line);background:#fff;font-size:16px;cursor:pointer}
+.tot{display:flex;justify-content:space-between;font-size:18px;font-weight:700}
+.pan label{font-size:14px;font-weight:600;display:flex;flex-direction:column;gap:4px}
+.pan input,.pan textarea{font:inherit;font-weight:400;padding:10px;border:1px solid var(--line);border-radius:10px}
+.err{color:#b42318;font-size:13px;font-weight:400}
+.send{border:0;border-radius:12px;padding:14px;font:inherit;font-size:16px;font-weight:700;background:var(--wa);color:#fff;cursor:pointer}
+.small{font-size:13px;color:var(--mut);margin:0}
+.lnk{border:0;background:none;color:var(--acc);text-decoration:underline;font:inherit;font-size:14px;cursor:pointer;padding:0;align-self:flex-start}
+.done{background:#e6f4ec;color:#14532d;border-radius:12px;padding:12px;font-size:14px}
+</style>
+</head>
+<body>
+<header><div class="in"><h1 id="shop">Raccoglitore carte</h1><div class="sub" id="sub">Carico le carte…</div></div></header>
+<div class="bar"><div class="in">
+  <input id="q" type="search" placeholder="Cerca una carta, un'espansione, un numero…" aria-label="Cerca">
+  <select id="fg" aria-label="Gioco"><option value="">Tutti i giochi</option></select>
+  <select id="fe" aria-label="Espansione"><option value="">Tutte le espansioni</option></select>
+  <select id="so" aria-label="Ordina"><option value="new">Ordina: più recenti</option><option value="pa">Prezzo crescente</option><option value="pd">Prezzo decrescente</option><option value="nm">Nome A–Z</option></select>
+</div></div>
+<main>
+  <p class="info" id="info"></p>
+  <div class="grid" id="grid"></div>
+  <button class="more" id="more" type="button" hidden>Mostra altre carte</button>
+</main>
+<button class="cartbtn" id="cartBtn" type="button" hidden></button>
+<div class="ov" id="ov" hidden><div class="pan" role="dialog" aria-modal="true" aria-labelledby="ct">
+  <h2 id="ct">Il tuo ordine <button class="x" id="close" type="button" aria-label="Chiudi">×</button></h2>
+  <div id="rows"></div>
+  <div class="tot"><span>Totale</span><span id="tot"></span></div>
+  <label for="nm">Il tuo nome <input id="nm" type="text" maxlength="60" autocomplete="name" placeholder="Nome e cognome"><span class="err" id="nmErr" hidden>Scrivi il tuo nome, così il negozio sa di chi è l'ordine.</span></label>
+  <label for="nt">Note (facoltative) <textarea id="nt" rows="2" maxlength="200" placeholder="Es. passo sabato pomeriggio"></textarea></label>
+  <button class="send" id="send" type="button">Invia l'ordine su WhatsApp</button>
+  <div class="done" id="done" hidden>Si è aperto WhatsApp con l'ordine già scritto: premi <b>Invia</b> per mandarlo al negozio. Il negozio ti risponde per confermare.<br><button class="lnk" id="clear" type="button">Fatto, svuota il carrello</button></div>
+  <p class="small">Niente pagamento online: paghi e ritiri in negozio. Le disponibilità si aggiornano spesso, ma il negozio ti conferma l'ordine su WhatsApp.</p>
+</div></div>
+<script>
+(function(){
+var $=function(i){return document.getElementById(i)};
+var D={items:[]},LIST=[],SHOWN=60,CART={},CK="cart";
+var LN={it:"ITA",en:"ENG",jp:"JAP",ja:"JAP",de:"GER",fr:"FRA",es:"SPA",pt:"POR",kr:"KOR",ko:"KOR","zh-CN":"CIN S","zh-TW":"CIN T",ru:"RUS",th:"THA",nl:"OLA",pl:"POL"};
+var CS={"Mint":"Mint","Near Mint":"NM","Slightly Played":"SP","Moderately Played":"MP","Played":"PL","Heavily Played":"HP","Poor":"PO"};
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
+function eur(n){try{return n.toLocaleString("it-IT",{style:"currency",currency:"EUR"})}catch(e){return n.toFixed(2)+" €"}}
+function nrm(s){return String(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase()}
+function okImg(u){return typeof u==="string"&&/^https:\/\//.test(u)}
+function save(){try{localStorage.setItem(CK,JSON.stringify(CART))}catch(e){}}
+function byId(id){for(var i=0;i<D.items.length;i++)if(D.items[i].i===id)return D.items[i];return null}
+function opts(sel,vals,first){var cur=sel.value;sel.innerHTML='<option value="">'+first+'</option>'+vals.map(function(v){return'<option value="'+esc(v[0])+'"'+(v[0]===cur?" selected":"")+'>'+esc(v[0])+' ('+v[1]+')</option>'}).join("")}
+function facets(){var g={},e={};D.items.forEach(function(x){g[x.g]=(g[x.g]||0)+x.x;if(!$("fg").value||$("fg").value===x.g)e[x.e]=(e[x.e]||0)+x.x});
+  opts($("fg"),Object.keys(g).filter(Boolean).sort().map(function(k){return[k,g[k]]}),"Tutti i giochi");
+  opts($("fe"),Object.keys(e).filter(Boolean).sort().map(function(k){return[k,e[k]]}),"Tutte le espansioni")}
+function filter(){var q=nrm($("q").value).split(/\s+/).filter(Boolean),g=$("fg").value,e=$("fe").value,so=$("so").value;
+  LIST=D.items.filter(function(x){if(g&&x.g!==g)return false;if(e&&x.e!==e)return false;if(!q.length)return true;var h=x._h||(x._h=nrm([x.n,x.e,x.c,x.k,x.r,LN[x.l]||x.l,x.f?"foil":""].join(" ")));return q.every(function(w){return h.indexOf(w)>=0})});
+  if(so==="pa")LIST.sort(function(a,b){return a.p-b.p});else if(so==="pd")LIST.sort(function(a,b){return b.p-a.p});else if(so==="nm")LIST.sort(function(a,b){return a.n.localeCompare(b.n,"it")});else LIST.sort(function(a,b){return b.i-a.i});
+  SHOWN=60;render()}
+function card(x){var inC=CART[x.i]||0,left=x.x-inC;
+  return '<div class="c"><div class="im">'+(okImg(x.m)?'<img loading="lazy" src="'+esc(x.m)+'" alt="'+esc(x.n)+'">':esc(x.n))+'</div><div class="bd"><div class="nm">'+esc(x.n)+'</div><div class="ex">'+esc(x.e)+(x.k?' · '+esc(x.k):'')+'</div><div class="tags">'+(x.l?'<span class="tg">'+esc(LN[x.l]||x.l)+'</span>':'')+(x.q?'<span class="tg">'+esc(CS[x.q]||x.q)+'</span>':'')+(x.f?'<span class="tg f">Foil</span>':'')+(x.r?'<span class="tg">'+esc(x.r)+'</span>':'')+'</div><div class="pr"><b>'+eur(x.p)+'</b><span>'+x.x+' disp.</span></div><button class="add'+(inC?' in':'')+'" type="button" data-add="'+x.i+'"'+(left<=0?' disabled':'')+'>'+(inC?(left>0?'Nel carrello ('+inC+') · aggiungi':'Nel carrello ('+inC+')'):'Aggiungi')+'</button></div></div>'}
+function render(){var g=$("grid");g.innerHTML=LIST.length?LIST.slice(0,SHOWN).map(card).join(""):'<div class="empty" style="grid-column:1/-1">'+(D.items.length?"Nessuna carta trovata con questa ricerca.":"Il raccoglitore è vuoto per ora.")+'</div>';
+  $("more").hidden=LIST.length<=SHOWN;$("info").textContent=D.items.length?LIST.length+" carte"+(LIST.length!==D.items.length?" trovate su "+D.items.length:""):"";cartBtn()}
+function lines(){return Object.keys(CART).map(function(k){var x=byId(+k);return x&&CART[k]>0?{x:x,q:Math.min(CART[k],x.x)}:null}).filter(Boolean)}
+function cartBtn(){var L=lines(),n=0,t=0;L.forEach(function(r){n+=r.q;t+=r.q*r.x.p});var b=$("cartBtn");b.hidden=!n;b.textContent="🛒 "+n+(n===1?" carta":" carte")+" · "+eur(Math.round(t*100)/100)}
+function cart(){var L=lines(),t=0;$("rows").innerHTML=L.length?L.map(function(r){t+=r.q*r.x.p;var x=r.x;return '<div class="row">'+(okImg(x.m)?'<img src="'+esc(x.m)+'" alt="">':'<img alt="">')+'<div class="t"><b>'+esc(x.n)+'</b><div>'+esc(x.e)+(x.k?' · '+esc(x.k):'')+' · '+esc(LN[x.l]||x.l||"")+' '+esc(CS[x.q]||x.q||"")+(x.f?' · Foil':'')+'</div><div>'+eur(x.p)+' cad.</div></div><div class="qt"><button type="button" data-dec="'+x.i+'" aria-label="Togli una">−</button><b>'+r.q+'</b><button type="button" data-inc="'+x.i+'" aria-label="Aggiungi una"'+(r.q>=x.x?' disabled':'')+'>+</button></div></div>'}).join(""):'<p class="small">Il carrello è vuoto.</p>';
+  $("tot").textContent=eur(Math.round(t*100)/100);$("send").disabled=!L.length}
+function code(){var a="ABCDEFGHJKLMNPQRSTUVWXYZ23456789",s="";for(var i=0;i<5;i++)s+=a[Math.floor(Math.random()*a.length)];return"ORD-"+s}
+function msg(){var L=lines(),t=0,n=0,out=["🛒 Ordine "+code()+" – "+(D.shop||"Negozio"),"Cliente: "+$("nm").value.trim()];
+  var nt=$("nt").value.trim().replace(/\s+/g," ");if(nt)out.push("Note: "+nt);out.push("");
+  L.forEach(function(r){var x=r.x;t+=r.q*x.p;n+=r.q;out.push(r.q+"× "+x.n+" – "+x.e+(x.k?" "+x.k:"")+" – "+(LN[x.l]||x.l||"")+" "+(CS[x.q]||x.q||"")+(x.f?" Foil":"")+" – "+eur(x.p)+" [#"+x.i+"]")});
+  out.push("","Totale: "+eur(Math.round(t*100)/100)+" ("+n+(n===1?" carta":" carte")+")","Pagamento e ritiro in negozio.");return out.join("\n")}
+document.addEventListener("click",function(e){var t=e.target.closest("button");if(!t)return;
+  if(t.dataset.add){var x=byId(+t.dataset.add);if(x&&(CART[x.i]||0)<x.x){CART[x.i]=(CART[x.i]||0)+1;save();render()}}
+  else if(t.dataset.inc){var y=byId(+t.dataset.inc);if(y&&(CART[y.i]||0)<y.x){CART[y.i]++;save();cart();render()}}
+  else if(t.dataset.dec){var k=t.dataset.dec;CART[k]=(CART[k]||0)-1;if(CART[k]<=0)delete CART[k];save();cart();render()}
+  else if(t.id==="cartBtn"){$("done").hidden=true;cart();$("ov").hidden=false}
+  else if(t.id==="close"){$("ov").hidden=true}
+  else if(t.id==="more"){SHOWN+=60;render()}
+  else if(t.id==="send"){if(!$("nm").value.trim()){$("nmErr").hidden=false;$("nm").focus();return}if(!lines().length)return;
+    try{localStorage.setItem("cliente",$("nm").value.trim())}catch(e){}
+    var u="https://wa.me/"+String(D.wa||"").replace(/\D/g,"")+"?text="+encodeURIComponent(msg());window.open(u,"_blank");$("done").hidden=false}
+  else if(t.id==="clear"){CART={};save();$("ov").hidden=true;$("nt").value="";render()}});
+$("ov").addEventListener("click",function(e){if(e.target===$("ov"))$("ov").hidden=true});
+$("nm").addEventListener("input",function(){$("nmErr").hidden=true});
+var tq;$("q").addEventListener("input",function(){clearTimeout(tq);tq=setTimeout(filter,150)});
+$("fg").addEventListener("change",function(){$("fe").value="";facets();filter()});
+$("fe").addEventListener("change",filter);$("so").addEventListener("change",filter);
+try{$("nm").value=localStorage.getItem("cliente")||""}catch(e){}
+fetch("data.json?t="+Date.now(),{cache:"no-store"}).then(function(r){if(!r.ok)throw 0;return r.json()}).then(function(d){D=d||{items:[]};D.items=(D.items||[]).filter(function(x){return x&&x.x>0});
+  CK="cart-"+(D.slug||"");try{CART=JSON.parse(localStorage.getItem(CK)||"{}")||{}}catch(e){CART={}}
+  Object.keys(CART).forEach(function(k){var x=byId(+k);if(!x)delete CART[k];else if(CART[k]>x.x)CART[k]=x.x});
+  document.title=(D.shop||"Negozio")+" · Raccoglitore carte";$("shop").textContent=D.shop||"Raccoglitore carte";
+  $("sub").textContent="Scegli le carte, inviaci l'ordine su WhatsApp e ritirale in negozio"+(D.at?" · aggiornato il "+new Date(D.at).toLocaleString("it-IT",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"}):"");
+  facets();filter()}).catch(function(){$("sub").textContent="Non riesco a caricare le carte: riprova tra poco."})
+})();
+</script>
+</body>
+</html>
